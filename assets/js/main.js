@@ -1,6 +1,7 @@
 /* Phase 2: accessible interactions for the original portfolio. */
 (() => {
   "use strict";
+  if (typeof document === "undefined" || !document.getElementById("hero")) return;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const motion = () => !reduceMotion.matches;
@@ -220,4 +221,206 @@
       }
     });
   }
+})();
+
+/* Phase 4 — standalone design lab. Pure utilities are exported only for the Node smoke test. */
+(() => {
+  "use strict";
+  function normalizeHex(value) {
+    if (typeof value !== "string") return null;
+    const hex = value.trim().replace(/^#/, "");
+    if (/^[\da-f]{3}$/i.test(hex)) return "#" + [...hex].map(c => c.repeat(2)).join("").toUpperCase();
+    return /^[\da-f]{6}$/i.test(hex) ? "#" + hex.toUpperCase() : null;
+  }
+  function luminance(value) {
+    const hex = normalizeHex(value);
+    if (!hex) return null;
+    const rgb = [1,3,5].map(index => parseInt(hex.slice(index,index+2),16)/255);
+    const lin = rgb.map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
+    return .2126*lin[0]+.7152*lin[1]+.0722*lin[2];
+  }
+  function contrastRatio(fg,bg) {
+    const a = luminance(fg), b = luminance(bg);
+    if (a === null || b === null) return null;
+    return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+  }
+  function contrastResult(fg,bg) {
+    const ratio = contrastRatio(fg,bg);
+    return ratio === null ? null : {ratio, normal: ratio >= 4.5, large: ratio >= 3};
+  }
+  const variantLabels = {primary:"Continue", secondary:"Review", ghost:"Learn more", danger:"Remove sample"};
+  const statusValues = {info:"◷ Coming due",warning:"! Due",danger:"! Overdue",success:"✓ Complete"};
+  function buttonConfig(variant, size, state, icon) {
+    if (!Object.hasOwn(variantLabels,variant) || !["sm","md","lg"].includes(size) || !["default","focus","disabled","loading"].includes(state)) return null;
+    const loading = state === "loading";
+    const disabled = loading || state === "disabled";
+    const label = loading ? "Loading" : variantLabels[variant];
+    const classes = ["dl-button", "dl-"+variant, "dl-"+size, ...(state === "focus" ? ["demo-focus"] : [])].join(" ");
+    const iconHTML = loading ? '<span class="dl-spinner" aria-hidden="true"></span> ' : icon ? '<span aria-hidden="true">↗</span> ' : "";
+    const attributes = (disabled ? " disabled" : "") + (loading ? ' aria-busy="true"' : "");
+    return {classes,label,disabled,loading,iconHTML,markup:'<button type="button" class="'+classes+'"'+attributes+'>\n  '+iconHTML+label+'\n</button>'};
+  }
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {normalizeHex, luminance, contrastRatio, contrastResult, buttonConfig};
+  }
+  if (typeof document === "undefined") return;
+  const lab = document.querySelector(".ds-lab");
+  if (!lab) return;
+  const byId = id => document.getElementById(id);
+  const all = (selector,root=lab) => [...root.querySelectorAll(selector)];
+  all("[data-js-only]").forEach(el => { el.hidden=false; });
+  const copyStatus=byId("lab-copy-status");
+  let toastTimer;
+  function toast(message) {
+    if (toastTimer) clearTimeout(toastTimer);
+    copyStatus.hidden=false;
+    copyStatus.textContent=message;
+    toastTimer=setTimeout(()=>{copyStatus.hidden=true;},4500);
+  }
+  async function copyValue(value) {
+    if (typeof value !== "string" || !value.trim()) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(value);
+      toast("Copied to clipboard.");
+    } catch {
+      // Leave a manual selection available if the current browser denies clipboard access.
+      const previous=document.activeElement;
+      const field=document.createElement("textarea");
+      field.value=value;
+      field.setAttribute("aria-label","Copy this value manually");
+      field.style.cssText="position:fixed;top:12px;left:12px;max-width:calc(100% - 24px);width:340px;height:120px;z-index:130;padding:10px;border-radius:8px;background:#111;color:#fff;";
+      lab.append(field);
+      field.focus(); field.select();
+      let copied=false;
+      try { copied=document.execCommand("copy"); } catch {}
+      if (copied) { field.remove(); previous?.focus(); toast("Copied to clipboard."); }
+      else {
+        const remove=()=>{field.remove();previous?.focus();};
+        field.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();remove();}});
+        field.addEventListener("blur",()=>field.remove(),{once:true});
+        toast("Clipboard blocked. Copy the selected text manually; press Esc to close.");
+      }
+    }
+  }
+  const getToken = name => getComputedStyle(lab).getPropertyValue("--ds-"+name).trim();
+  const tokenValues=all("[data-token-value]");
+  const swatches=all("[data-copy-token]");
+  swatches.forEach(button=>{
+    button.disabled=false;
+    button.addEventListener("click",()=>copyValue(getToken(button.dataset.copyToken)));
+  });
+  all("[data-copy-target]").forEach(button=>{
+    button.hidden=false;
+    button.addEventListener("click",()=>copyValue(byId(button.dataset.copyTarget)?.textContent));
+  });
+
+  const preset=byId("contrast-preset"), fg=byId("contrast-fg"), bg=byId("contrast-bg");
+  const fgPicker=byId("contrast-fg-picker"), bgPicker=byId("contrast-bg-picker");
+  const pairs={text:["text-primary","surface-panel"],action:["action-on-primary","action-primary"],warning:["warning-text","warning-bg"],danger:["danger-text","danger-bg"]};
+  function updateContrast() {
+    const a=normalizeHex(fg.value), b=normalizeHex(bg.value), result=contrastResult(fg.value,bg.value);
+    const err=byId("contrast-error");
+    fg.setAttribute("aria-invalid",String(!a)); bg.setAttribute("aria-invalid",String(!b));
+    if (!result) {
+      err.textContent="Enter a valid 3- or 6-digit hex color, such as #12211D.";
+      byId("contrast-ratio").textContent="—";
+      for(const id of ["contrast-normal","contrast-large"]){const el=byId(id);el.textContent="—";el.className="lab-result-status";}
+      return;
+    }
+    err.textContent="";
+    fgPicker.value=a; bgPicker.value=b;
+    const sample=byId("contrast-sample");sample.style.color=a;sample.style.backgroundColor=b;
+    byId("contrast-ratio").textContent=result.ratio.toFixed(3)+":1";
+    for(const [id,pass] of [["contrast-normal",result.normal],["contrast-large",result.large]]){
+      const el=byId(id);el.textContent=pass?"✓ Pass":"✕ Fail";el.className="lab-result-status "+(pass?"pass":"fail");
+    }
+  }
+  function applyPreset() {
+    const pair=pairs[preset.value];
+    if (pair) { fg.value=getToken(pair[0]);bg.value=getToken(pair[1]); }
+    updateContrast();
+  }
+  preset.addEventListener("change",applyPreset);
+  for(const field of [fg,bg]){
+    field.addEventListener("input",()=>{preset.value="custom";updateContrast();});
+    field.addEventListener("blur",()=>{const color=normalizeHex(field.value);if(color)field.value=color;});
+  }
+  for(const [picker,field] of [[fgPicker,fg],[bgPicker,bg]]){
+    picker.addEventListener("input",()=>{field.value=picker.value.toUpperCase();preset.value="custom";updateContrast();});
+  }
+  function applyTheme(theme) {
+    lab.dataset.theme=theme==="dark"?"dark":"light";
+    all(".lab-mode-indicator").forEach(e=>{e.textContent=lab.dataset.theme==="dark"?"Dark theme":"Light theme";});
+    tokenValues.forEach(e=>{e.textContent=getToken(e.dataset.tokenValue);});
+    byId("theme-code").textContent=tokenValues.map(e=>"--ds-"+e.dataset.tokenValue+": "+getToken(e.dataset.tokenValue)+";").join("\n");
+    applyPreset();
+  }
+  all('input[name="lab-theme"]').forEach(input=>input.addEventListener("change",()=>{if(input.checked)applyTheme(input.value);}));
+  applyTheme("light");
+
+  // Property controls generate the preview HTML and update a native, keyboard-accessible button.
+  const variant=byId("button-variant"), size=byId("button-size"), state=byId("button-state"), icon=byId("button-icon"), live=byId("live-button");
+  function renderButton() {
+    const config=buttonConfig(variant.value,size.value,state.value,icon.checked);
+    if (!config) return;
+    live.className=config.classes;live.disabled=config.disabled;
+    live.setAttribute("aria-busy",String(config.loading));
+    live.replaceChildren();
+    if(config.loading||icon.checked){
+      const decoration=document.createElement("span");
+      decoration.setAttribute("aria-hidden","true");
+      if(config.loading)decoration.className="dl-spinner";else decoration.textContent="↗";
+      live.append(decoration);
+    }
+    const label=document.createElement("span");label.id="live-button-label";label.textContent=config.label;live.append(label);
+    byId("button-code").textContent=config.markup;
+    byId("button-feedback").textContent=config.loading?"Loading state: busy and disabled. Select Default to interact.":config.disabled?"Disabled state: unavailable to click or focus.":state.value==="focus"?"Focus appearance preview. Use Tab to see actual keyboard focus.":"Try the enabled button. No action is sent to a server.";
+  }
+  [variant,size,state,icon].forEach(el=>el.addEventListener("change",renderButton));
+  byId("button-reset").addEventListener("click",()=>{variant.value="primary";size.value="md";state.value="default";icon.checked=false;renderButton();});
+  live.addEventListener("click",()=>{byId("button-feedback").textContent=variantLabels[variant.value]+" activated — local demo only.";});
+  renderButton();
+
+  // The form performs local validation only. No data storage, request or submission.
+  const form=byId("lab-form"), email=byId("demo-email"), formFeedback=byId("form-feedback");
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const valid=email.validity.valid;
+    email.setAttribute("aria-invalid",String(!valid));
+    byId("email-help").textContent=valid?"Use a fictional email address for testing.":"Enter a valid example address, such as demo@example.com.";
+    formFeedback.textContent=valid?"✓ Example format is valid. No information was submitted.":"Check the highlighted field.";
+    formFeedback.classList.toggle("lab-error",!valid);
+    if(!valid)email.focus();
+  });
+  email.addEventListener("input",()=>{
+    if(email.getAttribute("aria-invalid")==="true"&&email.validity.valid){email.setAttribute("aria-invalid","false");byId("email-help").textContent="Use a fictional email address for testing.";}
+    formFeedback.textContent="";
+  });
+  const archive=byId("demo-check"), review=byId("demo-switch");
+  function updateSelections() {
+    const density=lab.querySelector('input[name="density"]:checked')?.value||"comfortable";
+    byId("density-preview").classList.toggle("compact",density==="compact");
+    byId("density-preview").classList.toggle("review",review.checked);
+    byId("archive-row").hidden=!archive.checked;
+    byId("demo-review-label").textContent=review.checked?"! Review required":"In progress";
+    byId("selection-feedback").textContent=(density==="compact"?"Compact":"Comfortable")+" density · Archive "+(archive.checked?"on":"off")+" · Indicator "+(review.checked?"on":"off");
+  }
+  [archive,review,...all('input[name="density"]')].forEach(input=>input.addEventListener("change",updateSelections));
+  updateSelections();
+  const statusSelect=byId("status-select"), status=byId("live-status");
+  statusSelect.addEventListener("change",()=>{
+    const key=statusSelect.value;
+    if(Object.hasOwn(statusValues,key)){status.className="dl-chip dl-chip-"+key;status.textContent=statusValues[key];}
+  });
+  const dialog=byId("lab-dialog"), opener=byId("dialog-open");
+  if(typeof dialog.showModal==="function"){
+    opener.addEventListener("click",()=>dialog.showModal());
+    all("[data-dialog-action]",dialog).forEach(btn=>btn.addEventListener("click",()=>dialog.close(btn.dataset.dialogAction)));
+    dialog.addEventListener("cancel",()=>{dialog.returnValue="cancel";});
+    dialog.addEventListener("close",()=>{
+      byId("dialog-feedback").textContent=dialog.returnValue==="confirm"?"Review confirmed in this demo. No record changed.":"Dialog cancelled. No record changed.";
+      opener.focus({preventScroll:true});
+    });
+  }else{opener.hidden=true;}
 })();

@@ -6,6 +6,9 @@ A dependency-free static portfolio for UX, product design and design systems. Th
 
 ```text
 index.html                        # Single source of truth for homepage content
+design-system/                    # Interactive portfolio design-system lab
+  index.html                      # Showcase page
+  tokens.json                     # Versioned semantic and foundation tokens
 case-studies/                     # Dedicated, linked portfolio case studies
   pharmacy.html
   design-system.html
@@ -23,6 +26,7 @@ assets/
 docs/
   legacy/Hero.tsx                 # Archived, unused React fragment
 scripts/check-site.py             # Local-path and redirect checks
+scripts/check-design-lab.cjs       # Token parity, contrast and configuration tests
 vercel.json                       # Redirects for legacy asset URLs
 AGENTS.md                         # Maintenance guidelines
 ```
@@ -43,6 +47,7 @@ Open `http://localhost:8000/`. Stop the server with Ctrl+C.
 | --- | --- |
 | Hero, biography, contact, skills, homepage project summaries | `index.html` |
 | Detailed project stories and evidence | `case-studies/*.html` |
+| Interactive design system and token reference | `design-system/index.html`, `design-system/tokens.json` |
 | Colors, spacing, typography, layout or breakpoints | `assets/css/styles.css` |
 | Interactive behavior | `assets/js/main.js` |
 | Profile picture | `assets/images/profile-photo.png` |
@@ -66,6 +71,7 @@ screenshots only. Check both homepage views, direct links, mobile reflow and key
 ```sh
 python3 scripts/check-site.py
 node --check assets/js/main.js   # Optional; requires Node.js
+node scripts/check-design-lab.cjs # Theme/token parity and utility checks
 ```
 
 1. Create a feature branch for the change.
@@ -80,3 +86,14 @@ No prior project content or media has been intentionally discarded. The archived
 ## Initial redesign
 
 The design direction, inspiration references and implementation decisions are documented in [docs/portfolio-redesign.md](docs/portfolio-redesign.md).
+
+
+## Interactive design system lab
+
+Open `/design-system/index.html` from the healthcare case study, the homepage's Design System tab,
+project grid or quick search. The scope is a public demonstration, not a production client library.
+`design-system/tokens.json` documents the public reference palette, light/dark semantic color
+map, dimensions, typography, and component aliases. When editing values, mirror semantic colors
+and dimensions into the `.ds-lab` CSS variables, update the corresponding static labels as needed,
+and run the Node parity checks. All examples use a shared set of namespaced CSS classes and
+native controls with client-side logic in `assets/js/main.js`. No backend or storage is required.

@@ -86,3 +86,26 @@ No binary assets or production URLs are changed. Review the preview before mergi
 - Before merging: inspect the protected preview on desktop and mobile, confirm source links,
   review all project claims and replace explanatory mockups with owner-approved actual project
   imagery where available.
+
+## Phase 4: Interactive Design System Lab
+
+- Public portfolio-native page at `/design-system/index.html`, linked from the homepage
+  design-system tab, project grid, quick-navigation search, and healthcare case study.
+- The nine primitive reference colors come from the public Design-System repository stylesheet.
+  The seventeen semantic role pairs, two theme mappings, spacing/radius/type scale and example
+  component aliases are authored for this portfolio lab, not internal Cigna tokens.
+- Shared namespaced styles in `assets/css/styles.css` and guarded, page-specific logic in
+  `assets/js/main.js` preserve the previous homepage interactions and all published URLs.
+- Theme controls, copyable token swatches, downloadable JSON, live button properties including
+  disabled/loading states, local fictional-email validation, selectable density/archive/review
+  controls, explicit status chips, native dialog, and contrast-ratio calculator with presets.
+- Contrast calculator evaluates WCAG 2.2 AA minimum text ratios, using unrounded comparison.
+  Source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html .
+  This is not a full WCAG conformance audit or proof of enterprise accessibility.
+- No sensitive client data, network writes, analytics, external libraries, private Figma files,
+  actual transactions or production integration. The portfolio demo is distinct from the public
+  original project case study and does not claim to reproduce its full component library.
+- Use `node scripts/check-design-lab.cjs` for token/style parity, contrast benchmarks,
+  component configuration checks and semantic pair checks; use the existing reference checker.
+  Browser-level validation, real assistive-technology review and actual project artwork remain
+  review tasks before merging.
