@@ -59,3 +59,30 @@ Without JavaScript all full case studies remain visible, while optional controls
 No extra framework or animation dependency. These are independently authored enhancements.
 The original project figures are retained as provided by the owner, not independently verified.
 No binary assets or production URLs are changed. Review the preview before merging.
+
+## Phase 3: Detailed cases and evidence
+
+- Four portfolio-native pages in `case-studies/`: Pharmacy Management System, Healthcare
+  Design System, RepTrack, and Razorpay Checkout Redesign.
+- Shared namespaced case-study styles in `assets/css/styles.css`; standard semantic HTML,
+  breadcrumbs, section navigation, scope metadata, accessible explanatory visuals,
+  decision comparisons, validation notes, original project links and cross-project links.
+  No new dependencies, no runtime framework, no changes to the owner's homepage visual language.
+- Homepage project tab CTAs, grid artwork/title/link and quick search link to the new pages.
+  The original tab IDs, external case-study destinations, résumé and other assets are preserved.
+- Project-source references: published source of the Pharmacy-system, Design-System and
+  RazorCaseStudy GitHub repositories; Pharmacy-system feature/pharmacy-prototype-prd mini-PRD
+  (prototype preview and source linked); the existing portfolio's RepTrack narrative and
+  original Behance link. The Behance content could not be independently retrieved at build time.
+- The source repositories did not contain original project screenshot files; the new
+  interface panels are explanatory HTML mockups, not actual Figma or production screenshots.
+  Generic healthcare component examples intentionally exclude internal client data.
+- Razorpay's original source labels its numbers illustrative, and its case page makes that
+  distinction explicit. RepTrack's 73% figure is described as a reported brief claim, not a
+  verified or measured result. Pharmacy's original source plus mini-PRD distinguish designed
+  flows and a synthetic prototype from a production MVP; homepage wording changed from shipped
+  flows to designed flows. Existing enterprise scope claims are attributed to the owner’s
+  portfolio rather than independently audited. No new measured impact figures were invented.
+- Before merging: inspect the protected preview on desktop and mobile, confirm source links,
+  review all project claims and replace explanatory mockups with owner-approved actual project
+  imagery where available.

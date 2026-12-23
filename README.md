@@ -5,7 +5,12 @@ A dependency-free static portfolio for UX, product design and design systems. Th
 ## Repository structure
 
 ```text
-index.html                        # Single source of truth for page content
+index.html                        # Single source of truth for homepage content
+case-studies/                     # Dedicated, linked portfolio case studies
+  pharmacy.html
+  design-system.html
+  reptrack.html
+  razorpay.html
 portfolio.html                    # Backward-compatible link to the home page
 assets/
   css/styles.css                  # Design tokens, layout and responsive styles
@@ -36,7 +41,8 @@ Open `http://localhost:8000/`. Stop the server with Ctrl+C.
 
 | Change | File or folder |
 | --- | --- |
-| Hero, biography, contact, skills, project details | `index.html` |
+| Hero, biography, contact, skills, homepage project summaries | `index.html` |
+| Detailed project stories and evidence | `case-studies/*.html` |
 | Colors, spacing, typography, layout or breakpoints | `assets/css/styles.css` |
 | Interactive behavior | `assets/js/main.js` |
 | Profile picture | `assets/images/profile-photo.png` |
@@ -47,11 +53,13 @@ When updating the resume, replace the active PDF at its stable path after checki
 
 ### Adding a case study
 
-The Selected Work section defaults to the original detailed case-study tabs. To add a project,
-add a tab with a unique ID, a matching case-study panel, and a corresponding article in the
-optional Grid view. Keep the project URLs and existing section IDs stable. Grid illustrations
-are explanatory concept studies rather than actual project screenshots. Verify both views,
-direct project anchors, keyboard arrow navigation, and mobile layout.
+The Selected Work section defaults to the original detailed case-study tabs. Add a tab and panel,
+an overview article, and a quick-navigation entry in `index.html`. Create a dedicated static
+page in `case-studies/`, following the existing accessible chapter structure, and update the
+cross-project navigation. Keep the existing tab anchors and original project URLs stable.
+Each case study includes challenge, approach, designs, validation, and clear project context.
+Label explanatory mockups, synthetic data, and illustrative metrics; use owner-approved
+screenshots only. Check both homepage views, direct links, mobile reflow and keyboard access.
 
 ### Checking and publishing
 
