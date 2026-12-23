@@ -1,0 +1,34 @@
+{
+  "redirects": [
+    {
+      "source": "/1775600959381.png",
+      "destination": "/assets/images/profile-photo.png",
+      "permanent": false
+    },
+    {
+      "source": "/Sachin_Kumar_M.pdf",
+      "destination": "/assets/resume/archive/sachin-kumar-m-undated.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/Sachin_Kumar_M_10.07.2026.pdf",
+      "destination": "/assets/resume/sachin-kumar-m.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/we_are_here_to_get_fit.mp4",
+      "destination": "/assets/videos/we-are-here-to-get-fit.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/your_thoughts__now_in_motion_.mp4",
+      "destination": "/assets/videos/your-thoughts-now-in-motion.mp4",
+      "permanent": false
+    },
+    {
+      "source": "/gym-ux-casestudy__1_.html",
+      "destination": "https://www.behance.net/gallery/246032005/RepTrack-Gym-Tracking-App-UX-Case-Study-for-India",
+      "permanent": false
+    }
+  ]
+}

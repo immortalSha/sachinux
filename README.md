@@ -1,0 +1,66 @@
+# Sachin Kumar M — UX portfolio
+
+A dependency-free static portfolio for UX, product design and design systems. The main page is `index.html`; there is no framework, package installation or build step required.
+
+## Repository structure
+
+```text
+index.html                        # Single source of truth for page content
+portfolio.html                    # Backward-compatible link to the home page
+assets/
+  css/styles.css                  # Design tokens, layout and responsive styles
+  js/main.js                      # Tabs, cursor, reveal animations and modal
+  images/profile-photo.png        # Profile image
+  videos/                         # Original video assets (retained)
+  resume/
+    sachin-kumar-m.pdf             # Active resume (previously the 10.07.2026 PDF)
+    archive/                      # Other resume versions
+docs/
+  legacy/Hero.tsx                 # Archived, unused React fragment
+scripts/check-site.py             # Local-path and redirect checks
+vercel.json                       # Redirects for legacy asset URLs
+AGENTS.md                         # Maintenance guidelines
+```
+
+## Local preview
+
+From the repository root, run:
+
+```sh
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/`. Stop the server with Ctrl+C.
+
+## Common updates
+
+| Change | File or folder |
+| --- | --- |
+| Hero, biography, contact, skills, project details | `index.html` |
+| Colors, spacing, typography, layout or breakpoints | `assets/css/styles.css` |
+| Interactive behavior | `assets/js/main.js` |
+| Profile picture | `assets/images/profile-photo.png` |
+| Resume replacement | `assets/resume/sachin-kumar-m.pdf` |
+| New images or videos | `assets/images/` or `assets/videos/` |
+
+When updating the resume, replace the active PDF at its stable path after checking its content. All three existing download buttons point to that file. The undated PDF is kept separately; do not assume it is newer. You can archive replaced versions using descriptive filenames if needed.
+
+### Adding a case study
+
+The Selected Work section contains tab buttons and matching panels. Add a tab and a panel with a unique matching ID, following the existing structure; use a published URL or add the actual local file before linking to it. Check both desktop and mobile. Links to other independently deployed projects remain in the page; the RepTrack button points to the existing Behance URL because its original local HTML file is absent.
+
+### Checking and publishing
+
+```sh
+python3 scripts/check-site.py
+node --check assets/js/main.js   # Optional; requires Node.js
+```
+
+1. Create a feature branch for the change.
+2. Update the relevant source file, preview the page, and test navigation, tabs and downloads.
+3. Review the diff and merge the branch to `main` after the checks pass.
+4. If Vercel is connected to `main`, verify the resulting deployment and inspect the live portfolio.
+
+The existing static hosting layout is retained with `index.html` at the root. `vercel.json` contains temporary redirects from previous asset URLs to the reorganized paths, plus a link for the former RepTrack local page. The `portfolio.html` alias remains usable on static hosts. Asset redirects require Vercel or equivalent host-side rules; old raw GitHub links can still be accessed from the original commit.
+
+No prior project content or media has been intentionally discarded. The archived `Hero.tsx` fragment is not required to run this site.
