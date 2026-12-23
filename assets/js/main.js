@@ -78,22 +78,29 @@
     if (!pointer(event)) return; last = event;
     if (!frame) frame = requestAnimationFrame(() => {
       frame = 0; if (!pointer(last)) return;
-      trail.style.left = last.clientX + "px"; trail.style.top = last.clientY + "px";
+      trail.style.setProperty("--cursor-x", last.clientX + "px"); trail.style.setProperty("--cursor-y",last.clientY + "px");
       trail.classList.add("is-active"); trail.classList.toggle("is-link",Boolean(last.target.closest("a,button,summary,input")));
     });
   },{passive:true});
-  document.documentElement.addEventListener("pointerleave",() => trail.classList.remove("is-active"));
-  addEventListener("blur",() => trail.classList.remove("is-active"));
-  reduceMotion.addEventListener("change",() => trail.classList.remove("is-active"));
-  finePointer.addEventListener("change",() => trail.classList.remove("is-active"));
+  function hideTrail() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    trail.classList.remove("is-active");
+  }
+  document.documentElement.addEventListener("pointerleave",hideTrail);
+  addEventListener("blur",hideTrail);
+  reduceMotion.addEventListener("change",hideTrail);
+  finePointer.addEventListener("change",hideTrail);
 
   // Bounded portrait tilt, localized spotlights, AI card border and process-card color field.
   for (const card of document.querySelectorAll(".spotlight,.hiw-card")) {
-    card.addEventListener("pointermove",event => {
-      if (!pointer(event)) return;
-      const rect = card.getBoundingClientRect(), x = event.clientX-rect.left, y = event.clientY-rect.top;
+    let cardFrame = 0, latest;
+    function updateSpotlight() {
+      cardFrame = 0;
+      if (!latest || !pointer(latest)) return;
+      const rect = card.getBoundingClientRect(), x = latest.clientX-rect.left, y = latest.clientY-rect.top;
       card.style.setProperty("--spot-x",x+"px"); card.style.setProperty("--spot-y",y+"px");
-      if(card.classList.contains("comet-inner")){
+      if(card.classList.contains("comet-inner") && rect.width && rect.height){
         const clamp = n => Math.max(-8,Math.min(8,n));
         card.style.setProperty("--tilt-x",clamp(8-y/rect.height*16)+"deg");
         card.style.setProperty("--tilt-y",clamp(x/rect.width*16-8)+"deg");
@@ -101,10 +108,20 @@
       if(card.classList.contains("ai-card")) {
         card.style.setProperty("--active",1); card.style.setProperty("--start",Math.atan2(y-rect.height/2,x-rect.width/2)*180/Math.PI+90);
       }
-    },{passive:true});
-    card.addEventListener("pointerleave",() => {
+    }
+    function resetSpotlight() {
+      if (cardFrame) cancelAnimationFrame(cardFrame);
+      cardFrame = 0; latest = null;
       card.style.setProperty("--tilt-x","0deg"); card.style.setProperty("--tilt-y","0deg"); card.style.setProperty("--active",0);
-    });
+    }
+    card.addEventListener("pointermove",event => {
+      if (!pointer(event)) return;
+      latest=event;
+      if(!cardFrame) cardFrame=requestAnimationFrame(updateSpotlight);
+    },{passive:true});
+    card.addEventListener("pointerleave",resetSpotlight);
+    reduceMotion.addEventListener("change",resetSpotlight);
+    finePointer.addEventListener("change",resetSpotlight);
   }
 
   // One-shot entrance transitions, counter and skill-bar motion. Content exists without JS.
@@ -132,7 +149,7 @@
         requestAnimationFrame(animate);
       }
     },{threshold:.3});
-    document.querySelectorAll(".impact-num,.skills-wrap").forEach(el=>counters.observe(el));
+    document.querySelectorAll(".impact-count,.skills-wrap").forEach(el=>counters.observe(el));
   }
 
   // Read progress and section navigation.
@@ -164,7 +181,8 @@
     commandToggle.hidden = false;
     const results = [...dialog.querySelectorAll(".command-list li")];
     const empty = dialog.querySelector(".command-empty");
-    let lastFocus = null;
+    const commandStatus = document.getElementById("command-status");
+    let lastFocus = null, destination = null;
 
     function filterResults() {
       const query = search.value.trim().toLowerCase();
@@ -174,11 +192,13 @@
         if (!item.hidden) count++;
       }
       empty.hidden = count !== 0;
+      if (commandStatus) commandStatus.textContent = count === 0 ? "No matching results." : count + (count === 1 ? " result found." : " results found.");
     }
 
     function openCommand() {
       if (dialog.open) return;
       lastFocus = document.activeElement;
+      destination = null;
       search.value = "";
       filterResults();
       dialog.showModal();
@@ -206,12 +226,21 @@
       }
       const link = event.target.closest(".command-list a");
       if (link) {
+        const href = link.getAttribute("href");
+        destination = href?.startsWith("#") ? document.getElementById(href.slice(1)) : null;
         dialog.close();
-        if (link.hash.startsWith("#tab-")) requestAnimationFrame(revealHashPanel);
       }
     });
     dialog.addEventListener("close", () => {
-      if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+      if (destination) {
+        const target = destination;
+        destination = null;
+        requestAnimationFrame(() => {
+          if (target.id.startsWith("tab-")) revealHashPanel();
+          if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+          target.focus({ preventScroll: true });
+        });
+      } else if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
     });
     document.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {

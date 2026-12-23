@@ -18,7 +18,9 @@ portfolio.html                    # Backward-compatible link to the home page
 assets/
   css/styles.css                  # Design tokens, layout and responsive styles
   js/main.js                      # Tabs, grid view, spotlight, motion, navigation and command dialog
-  images/profile-photo.png        # Profile image
+  images/profile-photo.png        # Original profile image and social preview
+  images/profile-photo-*.webp     # Responsive performance versions
+  images/favicon.png              # Portfolio monogram
   videos/                         # Original video assets (retained)
   resume/
     sachin-kumar-m.pdf             # Active resume (previously the 10.07.2026 PDF)
@@ -27,6 +29,8 @@ docs/
   legacy/Hero.tsx                 # Archived, unused React fragment
 scripts/check-site.py             # Local-path and redirect checks
 scripts/check-design-lab.cjs       # Token parity, contrast and configuration tests
+scripts/check-portfolio-quality.py # SEO, ARIA references, labels and image budgets
+robots.txt / sitemap.xml           # Public canonical routes
 vercel.json                       # Redirects for legacy asset URLs
 AGENTS.md                         # Maintenance guidelines
 ```
@@ -50,7 +54,8 @@ Open `http://localhost:8000/`. Stop the server with Ctrl+C.
 | Interactive design system and token reference | `design-system/index.html`, `design-system/tokens.json` |
 | Colors, spacing, typography, layout or breakpoints | `assets/css/styles.css` |
 | Interactive behavior | `assets/js/main.js` |
-| Profile picture | `assets/images/profile-photo.png` |
+| Profile picture | `assets/images/profile-photo.png` and responsive WebP derivatives |
+| Search/social previews | HTML head metadata, `robots.txt`, `sitemap.xml` |
 | Resume replacement | `assets/resume/sachin-kumar-m.pdf` |
 | New images or videos | `assets/images/` or `assets/videos/` |
 
@@ -72,6 +77,7 @@ screenshots only. Check both homepage views, direct links, mobile reflow and key
 python3 scripts/check-site.py
 node --check assets/js/main.js   # Optional; requires Node.js
 node scripts/check-design-lab.cjs # Theme/token parity and utility checks
+python3 scripts/check-portfolio-quality.py # Metadata, sitemap, accessibility structure, image budget
 ```
 
 1. Create a feature branch for the change.
@@ -97,3 +103,19 @@ map, dimensions, typography, and component aliases. When editing values, mirror 
 and dimensions into the `.ds-lab` CSS variables, update the corresponding static labels as needed,
 and run the Node parity checks. All examples use a shared set of namespaced CSS classes and
 native controls with client-side logic in `assets/js/main.js`. No backend or storage is required.
+
+## Phase 5 — maintenance and release quality
+
+- Homepage links lead directly to relevant recruiter case studies and the interactive lab.
+- The original portrait stays at its published path. Update the responsive WebP files together
+  when replacing it; the 480px and 768px versions must stay below the automated budgets.
+  With ImageMagick installed, regenerate them from the original:
+  `magick assets/images/profile-photo.png -strip -resize 480x -quality 84 assets/images/profile-photo-480.webp`
+  and `magick assets/images/profile-photo.png -strip -resize 768x -quality 84 assets/images/profile-photo-768.webp`.
+  Update the image dimensions and social metadata if the source dimensions change.
+- Public SEO canonical URLs intentionally reference https://sachinuxportfolio.vercel.app/,
+  not the protected preview. Each indexable page has its own description, sharing metadata
+  and structured data. Keep the sitemap synchronized when adding or renaming pages.
+- Run all four checks above before publishing. Refer to [the release checklist](docs/phase-5-quality.md)
+  for manual desktop, mobile and keyboard review. A successful deployment or static test does not
+  constitute a complete accessibility or performance audit.
