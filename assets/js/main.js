@@ -309,7 +309,7 @@
   const all = (selector,root=lab) => [...root.querySelectorAll(selector)];
   all("[data-js-only]").forEach(el => { el.hidden=false; });
 
-  // Branched sidebar navigation: native details plus accessible hash links.
+  // Lab sidebar navigation: native details plus accessible hash links.
   // No route changes or JavaScript-only controls: the content remains navigable without JS.
   const menu = lab.querySelector(".branched-menu");
   if (menu) {
@@ -318,16 +318,6 @@
     const items = links.map(link=>({link,section:byId(link.hash.slice(1))})).filter(item=>item.section);
     let selected = null, frame = 0, lockUntil = 0, unlockTimer = 0;
 
-    function syncBranches() {
-      for (const group of groups) {
-        const tree=group.querySelector(".bm-tree");
-        const link=group.querySelector('.bm-item[aria-current="location"]');
-        const reach=group.open && link
-          ? Math.max(0,link.getBoundingClientRect().top-tree.getBoundingClientRect().top+link.offsetHeight/2-10)
-          : 0;
-        tree.style.setProperty("--bm-path",reach+"px");
-      }
-    }
     function markActive(id, reveal = false) {
       const item=items.find(entry=>entry.section.id===id);
       if(!item) return;
@@ -341,7 +331,6 @@
         });
         groups.forEach(entry=>entry.toggleAttribute("data-active",entry===group));
       }
-      syncBranches();
     }
     function updateSection() {
       frame=0;
@@ -371,10 +360,10 @@
         requestAnimationFrame(()=>section.focus({preventScroll:true}));
       });
     }
-    for(const group of groups) group.addEventListener("toggle",()=>requestAnimationFrame(syncBranches));
+    for(const group of groups) group.addEventListener("toggle",scheduleSection);
     addEventListener("hashchange",hashSelection);
     addEventListener("scroll",scheduleSection,{passive:true});
-    addEventListener("resize",()=>{syncBranches();scheduleSection();},{passive:true});
+    addEventListener("resize",scheduleSection,{passive:true});
     // A manual scroll can take over before a smooth fragment jump finishes.
     function releaseSelection(){lockUntil=0;clearTimeout(unlockTimer);scheduleSection();}
     addEventListener("wheel",releaseSelection,{passive:true});
@@ -384,7 +373,7 @@
           !event.target.closest("input,select,textarea,button,summary")) releaseSelection();
     });
     if("ResizeObserver" in window) {
-      const observer=new ResizeObserver(()=>{syncBranches();scheduleSection();});
+      const observer=new ResizeObserver(scheduleSection);
       groups.forEach(group=>observer.observe(group));
     }
     if(items.some(item=>"#"+item.section.id===location.hash))hashSelection();

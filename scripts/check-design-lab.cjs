@@ -55,9 +55,13 @@ assert.equal(buttonConfig("unknown","md","default",false),null);
 console.log("PASS: 17 semantic theme pairs and 13 dimensions match CSS; contrast benchmarks and 24 accessible text pairs; "+combos+" button configurations.");
 
 
-// Branched menu regression checks: native groups, complete anchor coverage, scroll selection.
+// Sidebar regression checks: native groups, complete anchor coverage, scroll selection, one rail.
 const menu=html.match(/<nav class="branched-menu"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
 assert.ok(menu,"Missing lab navigation");
+assert.doesNotMatch(menu,/bm-reach|<svg/i,"No duplicate reach or branch markup");
+assert.doesNotMatch(css,/\.bm-reach|\.bm-item::before|\.bm-item::after|\.bm-list li::before|\.bm-head::before|\.branched-menu::before/,"No decorative branch or duplicate rail CSS");
+assert.match(css,/\.branched-menu\s*\{[^}]*border-left:1px solid var\(--bm-line\)/,"One neutral vertical rail");
+assert.match(css,/\.bm-item\[aria-current="location"\]\s*\{[^}]*color:var\(--bm-accent\)/,"Active label uses the accent color");
 const groups=[...menu.matchAll(/<details class="bm-section" open>([\s\S]*?)<\/details>/g)].map(m=>m[1]);
 assert.equal(groups.length,2,"Both native disclosure groups must be open initially");
 assert.match(groups[0],/<summary class="bm-head">Foundations/);
@@ -75,4 +79,4 @@ assert.equal(activeLabSection(stacked,200),"components");
 assert.equal(activeLabSection(stacked,450),"status");
 assert.equal(activeLabSection(stacked,599),"accessibility");
 assert.equal(activeLabSection(stacked,0,true),"handoff");
-console.log("PASS: two disclosure groups, eight ordered fragment links and eight scroll-selection scenarios.");
+console.log("PASS: single neutral rail, two disclosure groups, eight ordered fragment links and eight scroll-selection scenarios.");

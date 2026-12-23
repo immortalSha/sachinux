@@ -105,11 +105,11 @@ and run the Node parity checks. All examples use a shared set of namespaced CSS 
 native controls with client-side logic in `assets/js/main.js`. No backend or storage is required.
 
 The lab sidebar adapts the owner-supplied React Bits BranchedMenu behavior to native
-HTML `details`/ `summary`, CSS branch paths, and JavaScript active-section tracking.
+HTML `details` / `summary`, a single neutral sidebar rail, and JavaScript active-section tracking.
 Both groups start open, each group can be folded independently, and native hash links
 remain usable without JavaScript. When adding a lab section, update the menu link and
-section ID together, then run the lab tests. The rail accent follows the selected or
-currently visible section; the menu stays dark even when the demo surface theme changes.
+section ID together, then run the lab tests. Only the active label turns lime green;
+there are no decorative branch lines. The menu stays dark when the demo surface theme changes.
 
 ## Phase 5 — maintenance and release quality
 
