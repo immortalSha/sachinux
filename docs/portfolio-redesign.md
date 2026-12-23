@@ -40,3 +40,22 @@ wants supplied Figma screenshots or original project media substituted for the i
 
 Review the carried-forward project figures before production. They are existing portfolio figures,
 not independently substantiated measurements by this redesign.
+
+## Phase 2: Personal identity and motion
+
+Owner feedback: retain the original site's personality while improving its interactions.
+Restored the original "Hey, I'm Sachin" headline, logo, #C5F135 accent, hero grid, portrait,
+tagline, skills marquee, detailed project tabs, original impact and AI copy, six-step process,
+about text, and self-assessed skills. The first-phase four-project overview is available via
+Grid view; Razorpay remains a clearly labelled concept case study.
+
+New interactions: bounded portrait tilt, native-cursor accent, localized pointer lighting,
+colored CSS pixel fields on process cards (not a continuous canvas loop), one-shot counters
+and skill bars, active navigation, scroll progress, keyboard-accessible project tabs,
+pause/play skills marquee, and the retained searchable quick navigation dialog. Touch users
+can read all descriptions without hovering. Motion respects reduced-motion preferences.
+Without JavaScript all full case studies remain visible, while optional controls stay hidden.
+
+No extra framework or animation dependency. These are independently authored enhancements.
+The original project figures are retained as provided by the owner, not independently verified.
+No binary assets or production URLs are changed. Review the preview before merging.

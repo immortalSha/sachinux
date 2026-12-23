@@ -9,7 +9,7 @@ index.html                        # Single source of truth for page content
 portfolio.html                    # Backward-compatible link to the home page
 assets/
   css/styles.css                  # Design tokens, layout and responsive styles
-  js/main.js                      # Spotlight, scroll reveal, navigation and command dialog
+  js/main.js                      # Tabs, grid view, spotlight, motion, navigation and command dialog
   images/profile-photo.png        # Profile image
   videos/                         # Original video assets (retained)
   resume/
@@ -47,7 +47,11 @@ When updating the resume, replace the active PDF at its stable path after checki
 
 ### Adding a case study
 
-The Selected Work section contains a responsive grid of case-study cards. Add an article with a unique ID, a real published URL, clear project context, and an accessible link. The small interface illustrations are explanatory concept studies, not screenshots. Keep the original IDs and project destinations stable. Check desktop and mobile. The RepTrack links point to the existing Behance case study; Razorpay links to its separate deployed case study.
+The Selected Work section defaults to the original detailed case-study tabs. To add a project,
+add a tab with a unique ID, a matching case-study panel, and a corresponding article in the
+optional Grid view. Keep the project URLs and existing section IDs stable. Grid illustrations
+are explanatory concept studies rather than actual project screenshots. Verify both views,
+direct project anchors, keyboard arrow navigation, and mobile layout.
 
 ### Checking and publishing
 
