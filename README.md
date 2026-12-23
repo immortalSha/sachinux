@@ -9,7 +9,7 @@ index.html                        # Single source of truth for page content
 portfolio.html                    # Backward-compatible link to the home page
 assets/
   css/styles.css                  # Design tokens, layout and responsive styles
-  js/main.js                      # Tabs, cursor, reveal animations and modal
+  js/main.js                      # Spotlight, scroll reveal, navigation and command dialog
   images/profile-photo.png        # Profile image
   videos/                         # Original video assets (retained)
   resume/
@@ -43,11 +43,11 @@ Open `http://localhost:8000/`. Stop the server with Ctrl+C.
 | Resume replacement | `assets/resume/sachin-kumar-m.pdf` |
 | New images or videos | `assets/images/` or `assets/videos/` |
 
-When updating the resume, replace the active PDF at its stable path after checking its content. All three existing download buttons point to that file. The undated PDF is kept separately; do not assume it is newer. You can archive replaced versions using descriptive filenames if needed.
+When updating the resume, replace the active PDF at its stable path after checking its content. All résumé buttons and the quick-navigation entry point to that file. The undated PDF is kept separately; do not assume it is newer. You can archive replaced versions using descriptive filenames if needed.
 
 ### Adding a case study
 
-The Selected Work section contains tab buttons and matching panels. Add a tab and a panel with a unique matching ID, following the existing structure; use a published URL or add the actual local file before linking to it. Check both desktop and mobile. Links to other independently deployed projects remain in the page; the RepTrack button points to the existing Behance URL because its original local HTML file is absent.
+The Selected Work section contains a responsive grid of case-study cards. Add an article with a unique ID, a real published URL, clear project context, and an accessible link. The small interface illustrations are explanatory concept studies, not screenshots. Keep the original IDs and project destinations stable. Check desktop and mobile. The RepTrack links point to the existing Behance case study; Razorpay links to its separate deployed case study.
 
 ### Checking and publishing
 
@@ -57,10 +57,14 @@ node --check assets/js/main.js   # Optional; requires Node.js
 ```
 
 1. Create a feature branch for the change.
-2. Update the relevant source file, preview the page, and test navigation, tabs and downloads.
+2. Update the relevant source file, preview the page, and test navigation, the command dialog, project links and downloads.
 3. Review the diff and merge the branch to `main` after the checks pass.
 4. If Vercel is connected to `main`, verify the resulting deployment and inspect the live portfolio.
 
 The existing static hosting layout is retained with `index.html` at the root. `vercel.json` contains temporary redirects from previous asset URLs to the reorganized paths, plus a link for the former RepTrack local page. The `portfolio.html` alias remains usable on static hosts. Asset redirects require Vercel or equivalent host-side rules; old raw GitHub links can still be accessed from the original commit.
 
 No prior project content or media has been intentionally discarded. The archived `Hero.tsx` fragment is not required to run this site.
+
+## Initial redesign
+
+The design direction, inspiration references and implementation decisions are documented in [docs/portfolio-redesign.md](docs/portfolio-redesign.md).
