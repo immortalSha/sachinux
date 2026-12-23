@@ -289,8 +289,18 @@
     const attributes = (disabled ? " disabled" : "") + (loading ? ' aria-busy="true"' : "");
     return {classes,label,disabled,loading,iconHTML,markup:'<button type="button" class="'+classes+'"'+attributes+'>\n  '+iconHTML+label+'\n</button>'};
   }
+  // Pure section-selection rule shared by the lab scroll spy and regression checks.
+  function activeLabSection(sections, marker, atBottom = false) {
+    if (!sections.length) return null;
+    if (atBottom) return sections[sections.length - 1].id;
+    let active = sections[0].id;
+    for (const section of sections) {
+      if (section.top <= marker) active = section.id;
+    }
+    return active;
+  }
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = {normalizeHex, luminance, contrastRatio, contrastResult, buttonConfig};
+    module.exports = {normalizeHex, luminance, contrastRatio, contrastResult, buttonConfig, activeLabSection};
   }
   if (typeof document === "undefined") return;
   const lab = document.querySelector(".ds-lab");
@@ -298,6 +308,88 @@
   const byId = id => document.getElementById(id);
   const all = (selector,root=lab) => [...root.querySelectorAll(selector)];
   all("[data-js-only]").forEach(el => { el.hidden=false; });
+
+  // Branched sidebar navigation: native details plus accessible hash links.
+  // No route changes or JavaScript-only controls: the content remains navigable without JS.
+  const menu = lab.querySelector(".branched-menu");
+  if (menu) {
+    const links = all(".bm-item",menu);
+    const groups = all(".bm-section",menu);
+    const items = links.map(link=>({link,section:byId(link.hash.slice(1))})).filter(item=>item.section);
+    let selected = null, frame = 0, lockUntil = 0, unlockTimer = 0;
+
+    function syncBranches() {
+      for (const group of groups) {
+        const tree=group.querySelector(".bm-tree");
+        const link=group.querySelector('.bm-item[aria-current="location"]');
+        const reach=group.open && link
+          ? Math.max(0,link.getBoundingClientRect().top-tree.getBoundingClientRect().top+link.offsetHeight/2-10)
+          : 0;
+        tree.style.setProperty("--bm-path",reach+"px");
+      }
+    }
+    function markActive(id, reveal = false) {
+      const item=items.find(entry=>entry.section.id===id);
+      if(!item) return;
+      const group=item.link.closest(".bm-section");
+      if(reveal && !group.open)group.open=true;
+      if(selected!==id) {
+        selected=id;
+        links.forEach(link=>{
+          if(link===item.link)link.setAttribute("aria-current","location");
+          else link.removeAttribute("aria-current");
+        });
+        groups.forEach(entry=>entry.toggleAttribute("data-active",entry===group));
+      }
+      syncBranches();
+    }
+    function updateSection() {
+      frame=0;
+      if(!items.length || performance.now()<lockUntil) return;
+      const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+      const margin=parseFloat(getComputedStyle(items[0].section).scrollMarginTop)||0;
+      const marker=padding+margin+12;
+      const atBottom=scrollY+innerHeight>=document.documentElement.scrollHeight-5 && scrollY>0;
+      const id=activeLabSection(items.map(({section})=>({id:section.id,top:section.getBoundingClientRect().top})),marker,atBottom);
+      markActive(id);
+    }
+    function scheduleSection(){ if(!frame)frame=requestAnimationFrame(updateSection); }
+    function selectHash(id) {
+      if(!items.some(item=>item.section.id===id))return;
+      lockUntil=performance.now()+1200;
+      clearTimeout(unlockTimer);
+      unlockTimer=setTimeout(()=>{lockUntil=0;scheduleSection();},1250);
+      markActive(id,true);
+    }
+    function hashSelection(){selectHash(location.hash.slice(1));}
+    for(const {link,section} of items){
+      // Native fragment navigation handles scrolling and browser history.
+      section.tabIndex=-1;
+      link.addEventListener("click",event=>{
+        if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+        selectHash(section.id);
+        requestAnimationFrame(()=>section.focus({preventScroll:true}));
+      });
+    }
+    for(const group of groups) group.addEventListener("toggle",()=>requestAnimationFrame(syncBranches));
+    addEventListener("hashchange",hashSelection);
+    addEventListener("scroll",scheduleSection,{passive:true});
+    addEventListener("resize",()=>{syncBranches();scheduleSection();},{passive:true});
+    // A manual scroll can take over before a smooth fragment jump finishes.
+    function releaseSelection(){lockUntil=0;clearTimeout(unlockTimer);scheduleSection();}
+    addEventListener("wheel",releaseSelection,{passive:true});
+    addEventListener("touchmove",releaseSelection,{passive:true});
+    addEventListener("keydown",event=>{
+      if(["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(event.key) &&
+          !event.target.closest("input,select,textarea,button,summary")) releaseSelection();
+    });
+    if("ResizeObserver" in window) {
+      const observer=new ResizeObserver(()=>{syncBranches();scheduleSection();});
+      groups.forEach(group=>observer.observe(group));
+    }
+    if(items.some(item=>"#"+item.section.id===location.hash))hashSelection();
+    else updateSection();
+  }
   const copyStatus=byId("lab-copy-status");
   let toastTimer;
   function toast(message) {

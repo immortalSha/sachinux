@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {normalizeHex, luminance, contrastRatio, contrastResult, buttonConfig} = require("../assets/js/main.js");
+const {normalizeHex, luminance, contrastRatio, contrastResult, buttonConfig, activeLabSection} = require("../assets/js/main.js");
 const root=path.resolve(__dirname,"..");
 const tokens=JSON.parse(fs.readFileSync(path.join(root,"design-system/tokens.json"),"utf8"));
 const css=fs.readFileSync(path.join(root,"assets/css/styles.css"),"utf8");
@@ -53,3 +53,26 @@ for(const variant of ["primary","secondary","ghost","danger"])for(const size of 
 }
 assert.equal(buttonConfig("unknown","md","default",false),null);
 console.log("PASS: 17 semantic theme pairs and 13 dimensions match CSS; contrast benchmarks and 24 accessible text pairs; "+combos+" button configurations.");
+
+
+// Branched menu regression checks: native groups, complete anchor coverage, scroll selection.
+const menu=html.match(/<nav class="branched-menu"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+assert.ok(menu,"Missing lab navigation");
+const groups=[...menu.matchAll(/<details class="bm-section" open>([\s\S]*?)<\/details>/g)].map(m=>m[1]);
+assert.equal(groups.length,2,"Both native disclosure groups must be open initially");
+assert.match(groups[0],/<summary class="bm-head">Foundations/);
+assert.match(groups[1],/<summary class="bm-head">Library/);
+const groupIds=groups.map(group=>[...group.matchAll(/class="bm-item" href="#([^"]+)"/g)].map(m=>m[1]));
+assert.deepEqual(groupIds,[["tokens","typography","layout"],["components","forms","status","accessibility","handoff"]]);
+const sections=[...html.matchAll(/<section class="lab-section" id="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(groupIds.flat(),sections,"Every menu item must target exactly one section in page order");
+const stacked=sections.map((id,index)=>({id,top:index*100-100}));
+assert.equal(activeLabSection([],150),null);
+assert.equal(activeLabSection(stacked,-200),"tokens");
+assert.equal(activeLabSection(stacked,0),"typography");
+assert.equal(activeLabSection(stacked,100),"layout");
+assert.equal(activeLabSection(stacked,200),"components");
+assert.equal(activeLabSection(stacked,450),"status");
+assert.equal(activeLabSection(stacked,599),"accessibility");
+assert.equal(activeLabSection(stacked,0,true),"handoff");
+console.log("PASS: two disclosure groups, eight ordered fragment links and eight scroll-selection scenarios.");

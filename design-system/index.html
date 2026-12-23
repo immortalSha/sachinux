@@ -32,7 +32,35 @@
 <nav class="cs-breadcrumb" aria-label="Breadcrumb"><a href="../index.html#work">Work</a><span aria-hidden="true">/</span><a href="../case-studies/design-system.html">Healthcare Design System</a><span aria-hidden="true">/</span><span aria-current="page">Design System Lab</span></nav>
 <section class="lab-hero" aria-labelledby="lab-title"><div class="lab-intro"><p class="lab-eyebrow">Interactive showcase · v1.0</p><h1 id="lab-title">Design system <span>lab.</span></h1><p>Explore the decisions behind a scalable design language: semantic color, type, spacing, component states and accessibility. Change the theme, configure components and inspect real token values.</p><p class="lab-evidence">A public demonstration inspired by my authored healthcare case study. The examples are generic portfolio components, not the original client library or production screens.</p><div class="lab-actions"><a class="lab-main-cta" href="#components">Explore components ↓</a><a class="lab-text-link" href="tokens.json" download>Download token JSON ↓</a></div></div>
 <div class="lab-hero-visual lab-ui" aria-label="Design system live theme preview"><div class="lab-preview-head"><div><span class="lab-mode-indicator">Light theme</span><h2>Member review</h2><p>Example workflow · synthetic data</p></div><span class="dl-chip dl-chip-info">In review</span></div><div class="lab-preview-divider"></div><div class="lab-summary-row"><div><small>Reference</small><strong>DEMO-001</strong></div><div><small>Decision</small><strong>Awaiting review</strong></div></div><div class="lab-demo-alert"><strong>Review required</strong><span>Confirm the details before completing this sample task.</span></div><div class="lab-preview-buttons"><a class="dl-button dl-primary dl-md" href="#components">Explore action styles</a><a class="dl-button dl-secondary dl-md" href="#accessibility">Check contrast</a></div></div></section>
-<div class="lab-workspace"><aside class="lab-sidebar"><nav aria-label="Design lab sections"><p>Foundations</p><a href="#tokens">Color tokens</a><a href="#typography">Typography</a><a href="#layout">Spacing &amp; radius</a><p>Library</p><a href="#components">Button playground</a><a href="#forms">Form states</a><a href="#status">Status &amp; feedback</a><a href="#accessibility">Contrast checker</a><a href="#handoff">Engineering handoff</a></nav></aside>
+<div class="lab-workspace">
+<aside class="lab-sidebar">
+  <nav class="branched-menu" aria-label="Design lab sections">
+    <details class="bm-section" open>
+      <summary class="bm-head">Foundations<span class="bm-chevron" aria-hidden="true"></span></summary>
+      <div class="bm-tree">
+        <span class="bm-reach" aria-hidden="true"></span>
+        <ul class="bm-list">
+          <li><a class="bm-item" href="#tokens">Color tokens</a></li>
+          <li><a class="bm-item" href="#typography">Typography</a></li>
+          <li><a class="bm-item" href="#layout">Spacing &amp; radius</a></li>
+        </ul>
+      </div>
+    </details>
+    <details class="bm-section" open>
+      <summary class="bm-head">Library<span class="bm-chevron" aria-hidden="true"></span></summary>
+      <div class="bm-tree">
+        <span class="bm-reach" aria-hidden="true"></span>
+        <ul class="bm-list">
+          <li><a class="bm-item" href="#components">Button playground</a></li>
+          <li><a class="bm-item" href="#forms">Form states</a></li>
+          <li><a class="bm-item" href="#status">Status &amp; feedback</a></li>
+          <li><a class="bm-item" href="#accessibility">Contrast checker</a></li>
+          <li><a class="bm-item" href="#handoff">Engineering handoff</a></li>
+        </ul>
+      </div>
+    </details>
+  </nav>
+</aside>
 <div class="lab-content">
 <div class="lab-topbar"><div><strong>Live preview theme</strong><span>All example surfaces update together.</span></div><fieldset class="lab-theme-control" data-js-only hidden><legend class="lab-visually-hidden">Preview theme</legend><label><input type="radio" name="lab-theme" value="light" checked><span>☀ Light</span></label><label><input type="radio" name="lab-theme" value="dark"><span>☾ Dark</span></label></fieldset><noscript><p>Light theme shown. Enable JavaScript for theme, copy and playground controls.</p></noscript></div>
 <section class="lab-section" id="tokens" aria-labelledby="tokens-title">

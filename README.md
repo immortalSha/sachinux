@@ -104,6 +104,13 @@ and dimensions into the `.ds-lab` CSS variables, update the corresponding static
 and run the Node parity checks. All examples use a shared set of namespaced CSS classes and
 native controls with client-side logic in `assets/js/main.js`. No backend or storage is required.
 
+The lab sidebar adapts the owner-supplied React Bits BranchedMenu behavior to native
+HTML `details`/ `summary`, CSS branch paths, and JavaScript active-section tracking.
+Both groups start open, each group can be folded independently, and native hash links
+remain usable without JavaScript. When adding a lab section, update the menu link and
+section ID together, then run the lab tests. The rail accent follows the selected or
+currently visible section; the menu stays dark even when the demo surface theme changes.
+
 ## Phase 5 — maintenance and release quality
 
 - Homepage links lead directly to relevant recruiter case studies and the interactive lab.
